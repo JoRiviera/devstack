@@ -901,7 +901,7 @@ cmd_prune() {
         print_info "Removing $(basename "$wt_path")..."
         if git -C "$bare_repo" worktree remove "$wt_path" --force 2>/dev/null; then
             print_status "Deleted: $(basename "$wt_path")"
-            ((deleted++))
+            deleted=$((deleted + 1))
         else
             print_error "Failed to delete: $(basename "$wt_path")"
         fi

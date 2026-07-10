@@ -227,7 +227,7 @@ migrate_conf_to_kson() {
       aws: false
     }"
 
-        ((app_count++))
+        app_count=$((app_count + 1))
 
     done < "$old_conf"
 
@@ -321,7 +321,7 @@ auto_migrate() {
       deps: []
       aws: false
     }"
-        ((app_count++))
+        app_count=$((app_count + 1))
     done < "$old_conf"
 
     kson_content+="

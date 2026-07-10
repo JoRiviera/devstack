@@ -161,7 +161,7 @@ do_uninstall() {
             if [[ "$link_target" == "${SCRIPT_DIR}/"* ]]; then
                 rm -f "$target"
                 print_success "  Removed $name"
-                ((removed++))
+                removed=$((removed + 1))
             else
                 print_warning "  Skipped $name (points elsewhere: $link_target)"
             fi
@@ -199,7 +199,7 @@ do_status() {
             link_target="$(readlink "$target")"
             if [ "$link_target" = "$source" ]; then
                 print_success "$name -> repo (local dev)"
-                ((installed++))
+                installed=$((installed + 1))
             else
                 print_warning "$name -> $link_target (other)"
             fi

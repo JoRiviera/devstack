@@ -36,7 +36,7 @@ _devstack_completions() {
     fi
 
     # Main commands
-    local commands="up down start stop restart status logs list config proxy service dashboard git latest help"
+    local commands="up down start stop restart status logs list config proxy service dashboard git help"
 
     # Subcommands
     local proxy_cmds="start stop restart status logs cert hosts"

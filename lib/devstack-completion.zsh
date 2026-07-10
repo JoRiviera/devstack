@@ -36,7 +36,6 @@ _devstack() {
         'service:Docker service management'
         'dashboard:Web dashboard'
         'git:Git utilities across apps'
-        'latest:Check for updates'
         'help:Show help message'
     )
 

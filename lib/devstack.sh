@@ -290,6 +290,8 @@ EOF
         echo "    Config file: ~/.devstack/services.kson"
         echo "    Dockerfiles: ~/.devstack/dockerfiles/ (auto-synced)"
         echo "    Edit with:   devstack config edit"
+        echo ""
+        gum style --foreground 244 "For more information: https://github.com/JoRiviera/devstack"
     else
         cat << 'EOF'
 devstack - Local development tools
@@ -363,6 +365,8 @@ CONFIGURATION:
     Dockerfiles:  ~/.devstack/dockerfiles/ (auto-synced from source)
     Edit with:    devstack config edit
     Fields:       name, port, dir, cmd, deps, aws, app_type, git_worktree
+
+For more information: https://github.com/JoRiviera/devstack
 EOF
     fi
 }
