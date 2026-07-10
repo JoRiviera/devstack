@@ -1,0 +1,9 @@
+{
+  "name": "devstack",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local multi-service dev stack orchestrator: reverse proxy, docker-compose generator, and process runner.",
+  "type": "commonjs",
+  "bin": { "devstack": "lib/devstack.sh" },
+  "dependencies": { "@kson_org/kson": "^0.2.0" }
+}

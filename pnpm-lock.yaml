@@ -1,0 +1,22 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      '@kson_org/kson':
+        specifier: ^0.2.0
+        version: 0.2.1
+
+packages:
+
+  '@kson_org/kson@0.2.1':
+    resolution: {integrity: sha512-3bsegmd2mSkzkqYvXWjRcALROEN3YKYBCMe/WA21rv+wJNo32LTvmWwyJ6ZYcdEfUY7zMcL+7D8CHZL81M88sw==}
+
+snapshots:
+
+  '@kson_org/kson@0.2.1': {}
