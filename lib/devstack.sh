@@ -358,7 +358,7 @@ EXAMPLES:
     devstack config             # List all apps
     devstack config api         # Show api config
     devstack config api port    # Get api port
-    devstack config api app_type  # Get api type (nest-api/svelte-frontend)
+    devstack config api app_type  # Get api type (api/frontend)
 
 CONFIGURATION:
     Config file:  ~/.devstack/services.kson

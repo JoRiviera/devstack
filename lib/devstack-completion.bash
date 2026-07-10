@@ -36,13 +36,14 @@ _devstack_completions() {
     fi
 
     # Main commands
-    local commands="up down start stop restart status logs list config proxy service dashboard git help"
+    local commands="up down start stop restart status logs list config proxy service dashboard git worktree wt help"
 
     # Subcommands
     local proxy_cmds="start stop restart status logs cert hosts"
     local service_cmds="start stop down restart logs status ps build generate sync-dockerfiles config list"
     local git_cmds="branch status branches checkout fetch pull"
     local dashboard_cmds="start stop restart status logs"
+    local worktree_cmds="status list create delete prune setup"
     local config_cmds="edit $apps"
 
     case "$cword" in
@@ -67,6 +68,9 @@ _devstack_completions() {
                     ;;
                 service)
                     COMPREPLY=($(compgen -W "$service_cmds" -- "$cur"))
+                    ;;
+                worktree|wt)
+                    COMPREPLY=($(compgen -W "$worktree_cmds" -- "$cur"))
                     ;;
                 git)
                     COMPREPLY=($(compgen -W "$git_cmds" -- "$cur"))

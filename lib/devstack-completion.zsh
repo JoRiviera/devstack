@@ -36,6 +36,7 @@ _devstack() {
         'service:Docker service management'
         'dashboard:Web dashboard'
         'git:Git utilities across apps'
+        'worktree:Manage git worktrees for apps'
         'help:Show help message'
     )
 
@@ -73,6 +74,15 @@ _devstack() {
         'pull:Pull from remote'
     )
 
+    local -a worktree_cmds=(
+        'status:Show worktree-enabled apps status'
+        'list:List worktrees for app'
+        'create:Create worktree'
+        'delete:Delete worktree'
+        'prune:Prune stale worktrees'
+        'setup:Set up worktree support'
+    )
+
     local -a dashboard_cmds=(
         'start:Start dashboard'
         'stop:Stop dashboard'
@@ -89,7 +99,7 @@ _devstack() {
         'deps:Dependencies'
         'env:Environment variables'
         'aws:AWS credentials needed'
-        'app_type:Application type (nest-api, svelte-frontend)'
+        'app_type:Application type (api, frontend)'
     )
 
     _arguments -C \
@@ -145,6 +155,9 @@ _devstack() {
                     ;;
                 service)
                     _describe -t service_cmds 'service commands' service_cmds
+                    ;;
+                worktree|wt)
+                    _describe -t worktree_cmds 'worktree commands' worktree_cmds
                     ;;
                 git)
                     if (( CURRENT == 3 )); then
