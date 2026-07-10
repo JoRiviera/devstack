@@ -1,0 +1,13 @@
+# devstack services configuration (KSON)
+# Copy to ~/.devstack/services.kson to customize.
+# Set DEVSTACK_APPS to your projects base path, e.g. export DEVSTACK_APPS=~/dev
+{
+  repos: [
+    { name: api, dir: '{DEVSTACK_APPS}/example-api', remote_url: 'git@github.com:you/example-api.git', default_branch: main, git_worktree: true, locked_worktrees: [main] }
+    { name: web, dir: '{DEVSTACK_APPS}/example-web', remote_url: 'git@github.com:you/example-web.git', default_branch: main }
+  ]
+  apps: [
+    { name: api, port: 3000, dir: '{DEVSTACK_APPS}/example-api', cmd: 'pnpm dev', deps: [],    aws: false, app_type: api }
+    { name: web, port: 5173, dir: '{DEVSTACK_APPS}/example-web', cmd: 'pnpm dev', deps: [api], aws: false, app_type: frontend }
+  ]
+}
