@@ -1,0 +1,1744 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      devstack Dashboard
+    </title>
+    <link rel="icon" type="image/svg+xml" href="/dashboard/icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+      :root {
+        --bg-primary: #0a0a0f;
+        --bg-secondary: #12121a;
+        --bg-card: #16161f;
+        --bg-card-hover: #1c1c28;
+        --border: #2a2a3a;
+        --border-light: #3a3a4a;
+        --text-primary: #f0f0f5;
+        --text-secondary: #9090a0;
+        --text-muted: #606070;
+        --accent-cyan: #93d5ff;
+        --accent-cyan-dim: #6bb8e0;
+        --accent-green: #00ff88;
+        --accent-green-dim: #00cc6a;
+        --accent-red: #ff4466;
+        --accent-red-dim: #cc3652;
+        --accent-yellow: #ffcc00;
+        --accent-yellow-dim: #cca300;
+        --accent-purple: #aa66ff;
+        --gradient-cyan: linear-gradient(135deg, #93d5ff 0%, #6bb8e0 100%);
+        --gradient-green: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%);
+        --gradient-red: linear-gradient(135deg, #ff4466 0%, #cc3652 100%);
+        --shadow-glow-cyan: 0 0 20px rgba(147, 213, 255, 0.3);
+        --shadow-glow-green: 0 0 20px rgba(0, 255, 136, 0.3);
+        --shadow-glow-red: 0 0 20px rgba(255, 68, 102, 0.3);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Outfit", sans-serif;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      /* Animated background */
+      .bg-pattern {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+        background:
+          radial-gradient(
+            ellipse at 20% 20%,
+            rgba(0, 212, 255, 0.05) 0%,
+            transparent 50%
+          ),
+          radial-gradient(
+            ellipse at 80% 80%,
+            rgba(170, 102, 255, 0.05) 0%,
+            transparent 50%
+          ),
+          radial-gradient(
+            ellipse at 50% 50%,
+            rgba(0, 255, 136, 0.02) 0%,
+            transparent 70%
+          );
+      }
+
+      .grid-lines {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+        background-image:
+          linear-gradient(rgba(42, 42, 58, 0.3) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(42, 42, 58, 0.3) 1px, transparent 1px);
+        background-size: 60px 60px;
+        mask-image: radial-gradient(
+          ellipse at center,
+          black 0%,
+          transparent 80%
+        );
+      }
+
+      .container {
+        position: relative;
+        z-index: 1;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+      }
+
+      /* Header */
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 3rem;
+        padding-bottom: 2rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .logo-icon {
+        width: 36px;
+        height: 54px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .logo-icon img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      .logo-text h1 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        color: var(--text-primary);
+      }
+
+      .logo-text p {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        font-weight: 400;
+      }
+
+      .header-actions {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+      }
+
+      .status-indicator {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: var(--bg-card);
+        border-radius: 8px;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accent-green);
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.5;
+          transform: scale(0.8);
+        }
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.25rem;
+        border: none;
+        border-radius: 8px;
+        font-family: "Outfit", sans-serif;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .btn svg,
+      .btn [data-lucide] {
+        flex-shrink: 0;
+        width: 14px;
+        height: 14px;
+      }
+
+      .btn-sm svg,
+      .btn-sm [data-lucide] {
+        width: 12px;
+        height: 12px;
+      }
+
+      .btn-primary {
+        background: var(--gradient-cyan);
+        color: var(--bg-primary);
+      }
+
+      .btn-primary:hover {
+        box-shadow: var(--shadow-glow-cyan);
+        transform: translateY(-1px);
+      }
+
+      .btn-secondary {
+        background: var(--bg-card);
+        color: var(--text-primary);
+        border: 1px solid var(--border);
+      }
+
+      .btn-secondary:hover {
+        background: var(--bg-card-hover);
+        border-color: var(--border-light);
+      }
+
+      .btn-danger {
+        background: var(--gradient-red);
+        color: white;
+      }
+
+      .btn-danger:hover {
+        box-shadow: var(--shadow-glow-red);
+      }
+
+      .btn-success {
+        background: var(--gradient-green);
+        color: var(--bg-primary);
+      }
+
+      .btn-success:hover {
+        box-shadow: var(--shadow-glow-green);
+      }
+
+      .btn-docker {
+        background: linear-gradient(135deg, #0096ff 0%, #0077cc 100%);
+        color: white;
+      }
+
+      .btn-docker:hover {
+        box-shadow: 0 0 20px rgba(0, 150, 255, 0.3);
+        transform: translateY(-1px);
+      }
+
+      .btn-sm {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.75rem;
+      }
+
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none !important;
+      }
+
+      /* Apps grid */
+      .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+      }
+
+      .section-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .apps-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+        gap: 1.25rem;
+      }
+
+      .app-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .app-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--border);
+        transition: background 0.3s ease;
+      }
+
+      .app-card.running::before {
+        background: var(--gradient-green);
+      }
+
+      .app-card.running.docker-mode::before {
+        background: linear-gradient(135deg, #0096ff 0%, #0077cc 100%);
+      }
+
+      .app-card.starting::before {
+        background: var(--gradient-cyan);
+        animation: shimmer 1.5s infinite;
+      }
+
+      .app-card.active::before {
+        background: var(--accent-yellow);
+      }
+
+      .app-card.exited::before {
+        background: linear-gradient(135deg, #ff9900 0%, #cc7a00 100%);
+      }
+
+      @keyframes shimmer {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+
+      .app-card:hover {
+        border-color: var(--border-light);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      }
+
+      .app-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+      }
+
+      .app-info {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+      }
+
+      .app-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: var(--bg-secondary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--accent-cyan);
+      }
+
+      .app-icon svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      .app-name {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .app-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.375rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .app-status.running {
+        background: rgba(0, 255, 136, 0.1);
+        color: var(--accent-green);
+      }
+
+      .app-status.stopped {
+        background: rgba(255, 68, 102, 0.1);
+        color: var(--accent-red);
+      }
+
+      .app-status.starting {
+        background: rgba(0, 212, 255, 0.1);
+        color: var(--accent-cyan);
+      }
+
+      .app-status.active {
+        background: rgba(255, 204, 0, 0.1);
+        color: var(--accent-yellow);
+      }
+
+      .app-status.inactive {
+        background: rgba(96, 96, 112, 0.2);
+        color: var(--text-muted);
+      }
+
+      .app-status.exited {
+        background: rgba(255, 153, 0, 0.1);
+        color: #ff9900;
+      }
+
+      /* Mode badge */
+      .app-mode {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .app-mode.docker {
+        background: rgba(0, 150, 255, 0.15);
+        color: #0096ff;
+      }
+
+      .app-mode.local {
+        background: rgba(0, 255, 136, 0.1);
+        color: var(--accent-green);
+      }
+
+      .app-mode.none {
+        background: rgba(96, 96, 112, 0.15);
+        color: var(--text-muted);
+      }
+
+      .app-mode svg {
+        width: 10px;
+        height: 10px;
+      }
+
+      /* Mode selector dropdown */
+      .mode-selector {
+        position: relative;
+        display: inline-block;
+      }
+
+      .mode-dropdown {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        margin-top: 4px;
+        overflow: hidden;
+        z-index: 100;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        display: none;
+      }
+
+      .mode-dropdown.show {
+        display: block;
+      }
+
+      .mode-option {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.625rem 0.75rem;
+        cursor: pointer;
+        transition: background 0.15s;
+        font-size: 0.75rem;
+      }
+
+      .mode-option:hover {
+        background: var(--bg-card-hover);
+      }
+
+      .mode-option svg {
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+      }
+
+      .mode-option.local {
+        color: var(--accent-green);
+      }
+
+      .mode-option.docker {
+        color: #0096ff;
+      }
+
+      .mode-option-label {
+        flex: 1;
+      }
+
+      .mode-option-desc {
+        font-size: 0.65rem;
+        color: var(--text-muted);
+      }
+
+      .app-status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+
+      .app-status.running .app-status-dot {
+        animation: pulse 2s infinite;
+      }
+
+      .app-details {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-bottom: 1.25rem;
+        padding: 0.875rem;
+        background: var(--bg-secondary);
+        border-radius: 10px;
+      }
+
+      .app-detail {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.8125rem;
+      }
+
+      .app-detail-label {
+        color: var(--text-muted);
+      }
+
+      .app-detail-value {
+        font-family: "JetBrains Mono", monospace;
+        color: var(--text-secondary);
+      }
+
+      .app-detail-value.port {
+        color: var(--accent-cyan);
+      }
+
+      .app-detail-value.branch {
+        color: var(--accent-purple);
+      }
+
+      .app-detail-value.copyable {
+        cursor: pointer;
+        transition: opacity 0.15s;
+      }
+
+      .app-detail-value.copyable:hover {
+        opacity: 0.7;
+      }
+
+      .app-detail-value.copyable::after {
+        content: "";
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        margin-left: 6px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%239090a0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='14' height='14' x='8' y='8' rx='2' ry='2'/%3E%3Cpath d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/%3E%3C/svg%3E");
+        background-size: contain;
+        opacity: 0.5;
+        vertical-align: middle;
+      }
+
+      .app-detail-value.copyable:hover::after {
+        opacity: 1;
+      }
+
+      .app-detail-value.pid {
+        color: var(--accent-green);
+      }
+
+      .app-actions {
+        display: flex;
+        gap: 0.5rem;
+      }
+
+      .app-actions .btn {
+        flex: 1;
+      }
+
+      /* Logs modal */
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+      }
+
+      .modal-overlay.active {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .modal {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        width: 90%;
+        max-width: 900px;
+        max-height: 80vh;
+        display: flex;
+        flex-direction: column;
+        transform: scale(0.95) translateY(20px);
+        transition: transform 0.3s ease;
+      }
+
+      .modal-overlay.active .modal {
+        transform: scale(1) translateY(0);
+      }
+
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid var(--border);
+        gap: 1rem;
+      }
+
+      .modal-header-left {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex: 1;
+      }
+
+      .logs-search {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex: 1;
+        max-width: 400px;
+      }
+
+      .logs-search-input {
+        flex: 1;
+        padding: 0.5rem 0.75rem;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--text-primary);
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.8125rem;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+
+      .logs-search-input:focus {
+        border-color: var(--accent-cyan);
+      }
+
+      .logs-search-input::placeholder {
+        color: var(--text-muted);
+      }
+
+      .logs-search-count {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        white-space: nowrap;
+      }
+
+      .log-line.hidden {
+        display: none;
+      }
+
+      .log-line .highlight {
+        background: var(--accent-yellow);
+        color: var(--bg-primary);
+        padding: 0 2px;
+        border-radius: 2px;
+      }
+
+      .modal-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+      }
+
+      .modal-close {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--bg-secondary);
+        border: none;
+        border-radius: 8px;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .modal-close:hover {
+        background: var(--bg-card-hover);
+        color: var(--text-primary);
+      }
+
+      .modal-body {
+        flex: 1;
+        overflow: auto;
+        padding: 1.5rem;
+      }
+
+      .logs-content {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.8125rem;
+        line-height: 1.8;
+        color: var(--text-secondary);
+        background: var(--bg-primary);
+        padding: 1rem;
+        border-radius: 8px;
+        min-height: 300px;
+        max-height: 500px;
+        overflow: auto;
+      }
+
+      .log-line {
+        white-space: pre-wrap;
+        word-break: break-word;
+        padding: 2px 0;
+        border-left: 3px solid transparent;
+        padding-left: 8px;
+        margin-left: -8px;
+      }
+
+      .log-line.log-error {
+        border-left-color: var(--accent-red);
+        background: rgba(255, 68, 102, 0.05);
+      }
+
+      .log-line.log-warn {
+        border-left-color: var(--accent-yellow);
+        background: rgba(255, 204, 0, 0.05);
+      }
+
+      .log-line.log-info {
+        border-left-color: var(--accent-cyan);
+      }
+
+      .log-line.log-debug {
+        border-left-color: var(--accent-purple);
+        opacity: 0.7;
+      }
+
+      .log-level {
+        font-weight: 600;
+        padding: 1px 4px;
+        border-radius: 3px;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+      }
+
+      .log-level.error {
+        color: var(--accent-red);
+        background: rgba(255, 68, 102, 0.15);
+      }
+
+      .log-level.warn {
+        color: var(--accent-yellow);
+        background: rgba(255, 204, 0, 0.15);
+      }
+
+      .log-level.info {
+        color: var(--accent-cyan);
+        background: rgba(0, 212, 255, 0.15);
+      }
+
+      .log-level.debug {
+        color: var(--accent-purple);
+        background: rgba(170, 102, 255, 0.15);
+      }
+
+      .log-timestamp {
+        color: var(--text-muted);
+        font-size: 0.75rem;
+      }
+
+      .log-context {
+        color: var(--accent-green);
+        font-weight: 500;
+      }
+
+      .log-message {
+        color: var(--text-primary);
+      }
+
+      .log-key {
+        color: var(--accent-cyan);
+      }
+
+      .log-string {
+        color: var(--accent-green);
+      }
+
+      .log-number {
+        color: var(--accent-yellow);
+      }
+
+      .log-boolean {
+        color: var(--accent-purple);
+      }
+
+      .log-null {
+        color: var(--text-muted);
+        font-style: italic;
+      }
+
+      /* Toast notifications */
+      .toast-container {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        z-index: 2000;
+      }
+
+      .toast {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 1rem 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        animation: slideIn 0.3s ease;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+
+      .toast.success {
+        border-color: var(--accent-green-dim);
+      }
+
+      .toast.error {
+        border-color: var(--accent-red-dim);
+      }
+
+      .toast-icon {
+        font-size: 1.125rem;
+      }
+
+      .toast.success .toast-icon {
+        color: var(--accent-green);
+      }
+      .toast.error .toast-icon {
+        color: var(--accent-red);
+      }
+
+      .toast-message {
+        font-size: 0.875rem;
+        color: var(--text-primary);
+      }
+
+      /* Loading spinner */
+      .spinner {
+        width: 16px;
+        height: 16px;
+        border: 2px solid transparent;
+        border-top-color: currentColor;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .container {
+          padding: 1rem;
+        }
+
+        header {
+          flex-direction: column;
+          gap: 1rem;
+          text-align: center;
+        }
+
+        .apps-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .app-actions {
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-pattern"></div>
+    <div class="grid-lines"></div>
+
+    <div class="container">
+      <header>
+        <div class="logo">
+          <div class="logo-icon">
+            <img src="/dashboard/icon.svg" alt="devstack Logo" />
+          </div>
+          <div class="logo-text">
+            <h1>devstack Dashboard</h1>
+            <p>Local dev stack dashboard</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="status-indicator">
+            <span class="status-dot"></span>
+            <span>Auto-refresh: 5s</span>
+          </div>
+          <button class="btn btn-secondary" onclick="refreshStatus()">
+            <i data-lucide="refresh-cw"></i>
+            Refresh
+          </button>
+          <button class="btn btn-success" onclick="startAll()">
+            <i data-lucide="play"></i>
+            Start All
+          </button>
+          <button class="btn btn-danger" onclick="stopAll()">
+            <i data-lucide="square"></i>
+            Stop All
+          </button>
+          <button
+            class="btn btn-secondary"
+            onclick="shutdownDashboard()"
+            title="Shutdown dashboard server"
+          >
+            <i data-lucide="power"></i>
+          </button>
+        </div>
+      </header>
+
+      <div class="section-header">
+        <h2 class="section-title">Services</h2>
+      </div>
+
+      <div class="apps-grid" id="apps-grid">
+        <!-- Apps will be rendered here -->
+      </div>
+    </div>
+
+    <!-- Logs Modal -->
+    <div class="modal-overlay" id="logs-modal">
+      <div class="modal">
+        <div class="modal-header">
+          <div class="modal-header-left">
+            <span class="modal-title" id="logs-title">Logs</span>
+            <div class="logs-search">
+              <input
+                type="text"
+                class="logs-search-input"
+                id="logs-search-input"
+                placeholder="Search logs... (Ctrl+F)"
+                oninput="filterLogs(this.value)"
+              />
+              <span class="logs-search-count" id="logs-search-count"></span>
+            </div>
+          </div>
+          <button class="modal-close" onclick="closeLogs()">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="logs-content" id="logs-content">Loading...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script>
+      // Only include /dashboard prefix when accessed via proxy (path starts with /dashboard)
+      const API_BASE = window.location.pathname.startsWith("/dashboard")
+        ? window.location.origin + "/dashboard"
+        : window.location.origin;
+      let refreshInterval;
+
+      // App icons based on name (Lucide icon names)
+      const APP_ICONS = {
+        api: "server",
+        "mapmited-api": "map",
+        auth: "shield",
+        superadmin: "crown",
+        "numerical-twin": "binary",
+        "copilot-basic": "bot",
+        "leaksearcher-dashboard": "search",
+        dashboard: "layout-dashboard",
+        omra: "home",
+      };
+
+      // Copy to clipboard
+      async function copyToClipboard(text, label = "Value") {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(`${label} copied to clipboard`, "success");
+        } catch (error) {
+          showToast("Failed to copy", "error");
+        }
+      }
+
+      // Show toast notification
+      function showToast(message, type = "success") {
+        const container = document.getElementById("toast-container");
+        const toast = document.createElement("div");
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `
+                <span class="toast-icon">${type === "success" ? "✓" : "✗"}</span>
+                <span class="toast-message">${message}</span>
+            `;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.animation = "slideIn 0.3s ease reverse";
+          setTimeout(() => toast.remove(), 300);
+        }, 3000);
+      }
+
+      // Fetch status from API
+      async function fetchStatus() {
+        try {
+          const response = await fetch(`${API_BASE}/api/status`);
+          return await response.json();
+        } catch (error) {
+          console.error("Failed to fetch status:", error);
+          return { apps: [], error: error.message };
+        }
+      }
+
+      // Get mode icon name
+      function getModeIcon(mode) {
+        if (mode === "docker") return "container";
+        if (mode === "local") return "monitor";
+        return "circle-off";
+      }
+
+      // Get mode CSS class
+      function getModeClass(mode) {
+        if (mode === "docker") return "docker";
+        if (mode === "local") return "local";
+        return "none";
+      }
+
+      // Render apps grid
+      function renderApps(apps) {
+        const grid = document.getElementById("apps-grid");
+
+        // Sort: configured first, then by name
+        apps.sort((a, b) => {
+          if (a.configured !== b.configured) return b.configured - a.configured;
+          return a.name.localeCompare(b.name);
+        });
+
+        grid.innerHTML = apps
+          .map((app) => {
+            const statusClass =
+              app.status === "running"
+                ? "running"
+                : app.status === "starting"
+                  ? "starting"
+                  : app.status === "active"
+                    ? "active"
+                    : app.status === "exited"
+                      ? "exited"
+                      : app.status === "stopped"
+                        ? "stopped"
+                        : "inactive";
+
+            const iconName = APP_ICONS[app.name] || "package";
+            const modeIcon = getModeIcon(app.mode);
+            const modeClass = getModeClass(app.mode);
+            const modeLabel = app.mode === "-" ? "off" : app.mode;
+            const isRunning =
+              app.status === "running" ||
+              app.status === "starting" ||
+              app.status === "active";
+            const isDocker = app.mode === "docker";
+
+            return `
+                    <div class="app-card ${statusClass}${isDocker ? " docker-mode" : ""}">
+                        <div class="app-header">
+                            <div class="app-info">
+                                <div class="app-icon"><i data-lucide="${iconName}"></i></div>
+                                <span class="app-name">${app.name}</span>
+                            </div>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <span class="app-mode ${modeClass}" title="Running in ${modeLabel} mode">
+                                    <i data-lucide="${modeIcon}"></i>
+                                    ${modeLabel}
+                                </span>
+                                <span class="app-status ${statusClass}">
+                                    <span class="app-status-dot"></span>
+                                    ${app.status}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="app-details">
+                            <div class="app-detail">
+                                <span class="app-detail-label">Port</span>
+                                <span class="app-detail-value port">${app.port}</span>
+                            </div>
+                            <div class="app-detail">
+                                <span class="app-detail-label">Branch</span>
+                                ${
+                                  app.branch
+                                    ? `
+                                <span class="app-detail-value branch copyable" onclick="copyToClipboard('${app.branch}', 'Branch')" title="Click to copy">${app.branch}</span>
+                                `
+                                    : `<span class="app-detail-value branch">—</span>`
+                                }
+                            </div>
+                            <div class="app-detail">
+                                <span class="app-detail-label">${isDocker ? "Container" : "PID"}</span>
+                                <span class="app-detail-value pid">${isDocker ? app.dockerStatus || "—" : app.pid || "—"}</span>
+                            </div>
+                            ${
+                              app.directory
+                                ? `
+                            <div class="app-detail">
+                                <span class="app-detail-label">Directory</span>
+                                <span class="app-detail-value copyable" onclick="copyToClipboard('${app.directory.replace(/'/g, "\\'")}', 'Directory')" title="Click to copy">${app.directory.replace(/^.*\//, ".../")}</span>
+                            </div>
+                            `
+                                : ""
+                            }
+                        </div>
+                        <div class="app-actions">
+                            ${
+                              isRunning
+                                ? `
+                                <button class="btn btn-danger btn-sm" onclick="stopApp('${app.name}', '${app.mode}', event)">
+                                    <i data-lucide="square"></i>
+                                    Stop
+                                </button>
+                                <button class="btn btn-secondary btn-sm" onclick="restartApp('${app.name}', '${app.mode}', event)">
+                                    <i data-lucide="refresh-cw"></i>
+                                    Restart
+                                </button>
+                            `
+                                : `
+                                <button class="btn btn-success btn-sm" onclick="startAppWithMode('${app.name}', 'local', event)" title="Start locally">
+                                    <i data-lucide="play"></i>
+                                    <i data-lucide="monitor"></i>
+                                </button>
+                                <button class="btn btn-docker btn-sm" onclick="startAppWithMode('${app.name}', 'docker', event)" title="Start in Docker">
+                                    <i data-lucide="play"></i>
+                                    <i data-lucide="container"></i>
+                                </button>
+                            `
+                            }
+                            <button class="btn btn-secondary btn-sm" onclick="viewLogs('${app.name}', '${app.mode}')">
+                                <i data-lucide="file-text"></i>
+                                Logs
+                            </button>
+                        </div>
+                    </div>
+                `;
+          })
+          .join("");
+      }
+
+      // Toggle mode dropdown
+      function toggleModeDropdown(appName) {
+        // Close all other dropdowns first
+        document.querySelectorAll(".mode-dropdown.show").forEach((d) => {
+          if (d.id !== `dropdown-${appName}`) d.classList.remove("show");
+        });
+        const dropdown = document.getElementById(`dropdown-${appName}`);
+        dropdown.classList.toggle("show");
+      }
+
+      // Close dropdowns when clicking outside
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".mode-selector")) {
+          document
+            .querySelectorAll(".mode-dropdown.show")
+            .forEach((d) => d.classList.remove("show"));
+        }
+      });
+
+      // Refresh status
+      async function refreshStatus() {
+        const data = await fetchStatus();
+        if (data.apps) {
+          renderApps(data.apps);
+          lucide.createIcons();
+        }
+        if (data.error) {
+          showToast(data.error, "error");
+        }
+      }
+
+      // Set button loading state
+      function setButtonLoading(btn, loading) {
+        if (!btn) return;
+        btn.disabled = loading;
+        if (loading) {
+          btn.dataset.originalHtml = btn.innerHTML;
+          btn.innerHTML = '<span class="spinner"></span>';
+        } else if (btn.dataset.originalHtml) {
+          btn.innerHTML = btn.dataset.originalHtml;
+        }
+      }
+
+      // Start app with mode selection
+      async function startAppWithMode(name, mode, event) {
+        const btn = event?.target?.closest("button");
+        setButtonLoading(btn, true);
+
+        const endpoint = mode === "docker" ? "/api/docker/start" : "/api/start";
+        try {
+          const response = await fetch(`${API_BASE}${endpoint}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ app: name }),
+          });
+          const result = await response.json();
+          showToast(result.message, result.success ? "success" : "error");
+          setTimeout(refreshStatus, mode === "docker" ? 3000 : 1000);
+        } catch (error) {
+          showToast(`Failed to start ${name}`, "error");
+          setButtonLoading(btn, false);
+        }
+      }
+
+      // Start app (legacy - defaults to local)
+      async function startApp(name) {
+        await startAppWithMode(name, "local");
+      }
+
+      // Stop app (uses current mode)
+      async function stopApp(name, mode, event) {
+        const btn = event?.target?.closest("button");
+        setButtonLoading(btn, true);
+
+        const endpoint = mode === "docker" ? "/api/docker/stop" : "/api/stop";
+        try {
+          const response = await fetch(`${API_BASE}${endpoint}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ app: name }),
+          });
+          const result = await response.json();
+          showToast(result.message, result.success ? "success" : "error");
+          setTimeout(refreshStatus, 1000);
+        } catch (error) {
+          showToast(`Failed to stop ${name}`, "error");
+          setButtonLoading(btn, false);
+        }
+      }
+
+      // Restart app (uses current mode)
+      async function restartApp(name, mode, event) {
+        const btn = event?.target?.closest("button");
+        setButtonLoading(btn, true);
+
+        const endpoint =
+          mode === "docker" ? "/api/docker/restart" : "/api/restart";
+        try {
+          const response = await fetch(`${API_BASE}${endpoint}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ app: name }),
+          });
+          const result = await response.json();
+          showToast(result.message, result.success ? "success" : "error");
+          setTimeout(refreshStatus, mode === "docker" ? 3000 : 2000);
+        } catch (error) {
+          showToast(`Failed to restart ${name}`, "error");
+          setButtonLoading(btn, false);
+        }
+      }
+
+      // Start all apps
+      async function startAll() {
+        try {
+          const response = await fetch(`${API_BASE}/api/start`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ app: "all" }),
+          });
+          const result = await response.json();
+          showToast(result.message, result.success ? "success" : "error");
+          setTimeout(refreshStatus, 2000);
+        } catch (error) {
+          showToast("Failed to start all apps", "error");
+        }
+      }
+
+      // Stop all apps
+      async function stopAll() {
+        try {
+          const response = await fetch(`${API_BASE}/api/stop`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ app: "all" }),
+          });
+          const result = await response.json();
+          showToast(result.message, result.success ? "success" : "error");
+          setTimeout(refreshStatus, 1000);
+        } catch (error) {
+          showToast("Failed to stop all apps", "error");
+        }
+      }
+
+      // Shutdown dashboard server
+      async function shutdownDashboard() {
+        if (!confirm("Shutdown the dashboard server?")) return;
+        try {
+          await fetch(`${API_BASE}/api/shutdown`, { method: "POST" });
+          showToast("Dashboard shutting down...", "success");
+          clearInterval(refreshInterval);
+        } catch (error) {
+          // Expected - server shut down
+        }
+      }
+
+      // Syntax highlight a log line
+      function highlightLogLine(line) {
+        if (!line.trim()) return '<div class="log-line"></div>';
+
+        // Try to parse as JSON (NestJS/Pino format)
+        try {
+          if (line.trim().startsWith("{")) {
+            const json = JSON.parse(line);
+            return formatJsonLog(json);
+          }
+        } catch (e) {
+          // Not JSON, continue with text parsing
+        }
+
+        // Detect log level from text
+        let levelClass = "";
+        let levelMatch = line.match(/\b(error|err|fatal)\b/i);
+        if (levelMatch) levelClass = "log-error";
+        else if (line.match(/\b(warn|warning)\b/i)) levelClass = "log-warn";
+        else if (line.match(/\b(info)\b/i)) levelClass = "log-info";
+        else if (line.match(/\b(debug|trace|verbose)\b/i))
+          levelClass = "log-debug";
+
+        // Highlight common patterns - use placeholders to avoid nested replacements
+        let escaped = escapeHtml(line);
+        const placeholders = [];
+
+        // Extract and replace patterns with placeholders first
+        // Timestamps
+        escaped = escaped.replace(
+          /(\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?)/g,
+          (m) => {
+            placeholders.push(`<span class="log-timestamp">${m}</span>`);
+            return `\x00${placeholders.length - 1}\x00`;
+          },
+        );
+
+        // Log levels
+        escaped = escaped.replace(/\b(ERROR|FATAL|ERR)\b/gi, (m) => {
+          placeholders.push(`<span class="log-level error">${m}</span>`);
+          return `\x00${placeholders.length - 1}\x00`;
+        });
+        escaped = escaped.replace(/\b(WARN|WARNING)\b/gi, (m) => {
+          placeholders.push(`<span class="log-level warn">${m}</span>`);
+          return `\x00${placeholders.length - 1}\x00`;
+        });
+        escaped = escaped.replace(/\b(INFO)\b/gi, (m) => {
+          placeholders.push(`<span class="log-level info">${m}</span>`);
+          return `\x00${placeholders.length - 1}\x00`;
+        });
+        escaped = escaped.replace(/\b(DEBUG|TRACE|VERBOSE)\b/gi, (m) => {
+          placeholders.push(`<span class="log-level debug">${m}</span>`);
+          return `\x00${placeholders.length - 1}\x00`;
+        });
+
+        // URLs
+        escaped = escaped.replace(/(https?:\/\/[^\s]+)/g, (m) => {
+          placeholders.push(`<span class="log-string">${m}</span>`);
+          return `\x00${placeholders.length - 1}\x00`;
+        });
+
+        // Quoted strings (before numbers to avoid conflicts)
+        escaped = escaped.replace(/&quot;([^&]+)&quot;/g, (m, content) => {
+          placeholders.push(
+            `&quot;<span class="log-string">${content}</span>&quot;`,
+          );
+          return `\x00${placeholders.length - 1}\x00`;
+        });
+        escaped = escaped.replace(/'([^']+)'/g, (m, content) => {
+          placeholders.push(`'<span class="log-string">${content}</span>'`);
+          return `\x00${placeholders.length - 1}\x00`;
+        });
+
+        // Numbers (standalone, not part of placeholders)
+        escaped = escaped.replace(/\b(\d+(?:\.\d+)?)\b/g, (m) => {
+          placeholders.push(`<span class="log-number">${m}</span>`);
+          return `\x00${placeholders.length - 1}\x00`;
+        });
+
+        // Restore placeholders
+        let highlighted = escaped.replace(
+          /\x00(\d+)\x00/g,
+          (m, idx) => placeholders[parseInt(idx)],
+        );
+
+        return `<div class="log-line ${levelClass}">${highlighted}</div>`;
+      }
+
+      // Format JSON log (NestJS/Pino format)
+      function formatJsonLog(json) {
+        const level = (json.level || json.severity || "")
+          .toString()
+          .toLowerCase();
+        let levelClass = "";
+        let levelLabel = level;
+
+        // Handle Pino numeric levels
+        if (typeof json.level === "number") {
+          if (json.level >= 50) {
+            levelClass = "log-error";
+            levelLabel = "error";
+          } else if (json.level >= 40) {
+            levelClass = "log-warn";
+            levelLabel = "warn";
+          } else if (json.level >= 30) {
+            levelClass = "log-info";
+            levelLabel = "info";
+          } else {
+            levelClass = "log-debug";
+            levelLabel = "debug";
+          }
+        } else {
+          if (level.includes("error") || level.includes("fatal"))
+            levelClass = "log-error";
+          else if (level.includes("warn")) levelClass = "log-warn";
+          else if (level.includes("info")) levelClass = "log-info";
+          else if (level.includes("debug") || level.includes("trace"))
+            levelClass = "log-debug";
+        }
+
+        // Format timestamp
+        let timestamp = "";
+        if (json.time) {
+          const date = new Date(
+            typeof json.time === "number" ? json.time : json.time,
+          );
+          timestamp = `<span class="log-timestamp">${date.toISOString().replace("T", " ").slice(0, 23)}</span> `;
+        } else if (json.timestamp) {
+          timestamp = `<span class="log-timestamp">${json.timestamp}</span> `;
+        }
+
+        // Format level
+        const levelHtml = levelLabel
+          ? `<span class="log-level ${levelClass.replace("log-", "")}">${levelLabel}</span> `
+          : "";
+
+        // Format context
+        const context = json.context
+          ? `<span class="log-context">[${escapeHtml(json.context)}]</span> `
+          : "";
+
+        // Format message
+        const msg = json.msg || json.message || "";
+        const messageHtml = msg
+          ? `<span class="log-message">${escapeHtml(msg)}</span>`
+          : "";
+
+        // Format additional fields
+        const skipKeys = [
+          "level",
+          "time",
+          "timestamp",
+          "msg",
+          "message",
+          "context",
+          "pid",
+          "hostname",
+          "severity",
+        ];
+        const extra = Object.entries(json)
+          .filter(([k]) => !skipKeys.includes(k))
+          .map(
+            ([k, v]) =>
+              `<span class="log-key">${escapeHtml(k)}</span>=` + formatValue(v),
+          )
+          .join(" ");
+
+        return `<div class="log-line ${levelClass}">${timestamp}${levelHtml}${context}${messageHtml}${extra ? " " + extra : ""}</div>`;
+      }
+
+      // Format a JSON value with syntax highlighting
+      function formatValue(val) {
+        if (val === null) return '<span class="log-null">null</span>';
+        if (val === undefined) return '<span class="log-null">undefined</span>';
+        if (typeof val === "boolean")
+          return `<span class="log-boolean">${val}</span>`;
+        if (typeof val === "number")
+          return `<span class="log-number">${val}</span>`;
+        if (typeof val === "string")
+          return `<span class="log-string">"${escapeHtml(val)}"</span>`;
+        if (Array.isArray(val)) return `[${val.map(formatValue).join(", ")}]`;
+        if (typeof val === "object") {
+          const pairs = Object.entries(val)
+            .map(
+              ([k, v]) =>
+                `<span class="log-key">${escapeHtml(k)}</span>: ${formatValue(v)}`,
+            )
+            .join(", ");
+          return `{${pairs}}`;
+        }
+        return escapeHtml(String(val));
+      }
+
+      // Escape HTML entities
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // Highlight all logs
+      function highlightLogs(logs) {
+        if (!logs) return '<div class="log-line">No logs available</div>';
+        return logs.split("\n").map(highlightLogLine).join("");
+      }
+
+      // Store raw logs for searching
+      let currentRawLogs = "";
+      let currentLogApp = "";
+      let currentLogMode = "";
+
+      // View logs
+      async function viewLogs(name, mode) {
+        currentLogApp = name;
+        currentLogMode = mode;
+
+        document.getElementById("logs-modal").classList.add("active");
+        document.getElementById("logs-title").textContent =
+          `Logs: ${name}` +
+          (mode === "docker"
+            ? " (Docker)"
+            : mode === "local"
+              ? " (Local)"
+              : "");
+        document.getElementById("logs-content").innerHTML =
+          '<div class="log-line">Loading...</div>';
+        document.getElementById("logs-search-input").value = "";
+        document.getElementById("logs-search-count").textContent = "";
+        currentRawLogs = "";
+
+        // Use docker logs endpoint if in docker mode
+        const endpoint =
+          mode === "docker" ? `/api/docker/logs/${name}` : `/api/logs/${name}`;
+
+        try {
+          const response = await fetch(`${API_BASE}${endpoint}`);
+          const result = await response.json();
+          currentRawLogs = result.logs || "";
+          const logsContent = document.getElementById("logs-content");
+          logsContent.innerHTML = highlightLogs(currentRawLogs);
+          updateLogCount();
+          // Scroll to bottom to show latest logs
+          logsContent.scrollTop = logsContent.scrollHeight;
+        } catch (error) {
+          document.getElementById("logs-content").innerHTML =
+            '<div class="log-line log-error">Failed to load logs</div>';
+        }
+
+        // Focus search input
+        setTimeout(
+          () => document.getElementById("logs-search-input").focus(),
+          100,
+        );
+      }
+
+      // Highlight text in a node without breaking HTML tags
+      function highlightTextInNode(node, searchTerm) {
+        if (node.nodeType === Node.TEXT_NODE) {
+          const text = node.textContent;
+          const regex = new RegExp(`(${escapeRegex(searchTerm)})`, "gi");
+          if (regex.test(text)) {
+            const span = document.createElement("span");
+            span.innerHTML = text.replace(
+              regex,
+              '<span class="highlight">$1</span>',
+            );
+            node.parentNode.replaceChild(span, node);
+          }
+        } else if (
+          node.nodeType === Node.ELEMENT_NODE &&
+          !node.classList.contains("highlight")
+        ) {
+          Array.from(node.childNodes).forEach((child) =>
+            highlightTextInNode(child, searchTerm),
+          );
+        }
+      }
+
+      // Filter logs based on search term
+      function filterLogs(searchTerm) {
+        const container = document.getElementById("logs-content");
+        const lines = container.querySelectorAll(".log-line");
+        const term = searchTerm.toLowerCase().trim();
+
+        let visibleCount = 0;
+        let totalCount = lines.length;
+
+        // Re-render logs to remove previous highlights
+        if (currentRawLogs) {
+          container.innerHTML = highlightLogs(currentRawLogs);
+        }
+
+        const freshLines = container.querySelectorAll(".log-line");
+        freshLines.forEach((line) => {
+          if (!term) {
+            line.classList.remove("hidden");
+            visibleCount++;
+            return;
+          }
+
+          const text = line.textContent.toLowerCase();
+          if (text.includes(term)) {
+            line.classList.remove("hidden");
+            visibleCount++;
+
+            // Highlight matches in text nodes only
+            highlightTextInNode(line, searchTerm);
+          } else {
+            line.classList.add("hidden");
+          }
+        });
+
+        totalCount = freshLines.length;
+
+        // Update count
+        const countEl = document.getElementById("logs-search-count");
+        if (term) {
+          countEl.textContent = `${visibleCount} / ${totalCount} lines`;
+        } else {
+          countEl.textContent = `${totalCount} lines`;
+        }
+      }
+
+      // Update log line count
+      function updateLogCount() {
+        const container = document.getElementById("logs-content");
+        const lines = container.querySelectorAll(".log-line");
+        document.getElementById("logs-search-count").textContent =
+          `${lines.length} lines`;
+      }
+
+      // Escape regex special characters
+      function escapeRegex(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      }
+
+      // Close logs modal
+      function closeLogs() {
+        document.getElementById("logs-modal").classList.remove("active");
+      }
+
+      // Close modal on overlay click
+      document.getElementById("logs-modal").addEventListener("click", (e) => {
+        if (e.target.classList.contains("modal-overlay")) {
+          closeLogs();
+        }
+      });
+
+      // Keyboard shortcuts
+      document.addEventListener("keydown", (e) => {
+        // Escape to close modal
+        if (e.key === "Escape") {
+          closeLogs();
+        }
+
+        // Ctrl+F to focus search when modal is open
+        if ((e.ctrlKey || e.metaKey) && e.key === "f") {
+          const modal = document.getElementById("logs-modal");
+          if (modal.classList.contains("active")) {
+            e.preventDefault();
+            document.getElementById("logs-search-input").focus();
+            document.getElementById("logs-search-input").select();
+          }
+        }
+      });
+
+      // Initialize
+      lucide.createIcons();
+      refreshStatus();
+      refreshInterval = setInterval(refreshStatus, 5000);
+    </script>
+  </body>
+</html>
